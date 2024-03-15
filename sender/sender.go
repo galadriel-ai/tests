@@ -46,7 +46,7 @@ func sendTransaction(txHex string, wg *sync.WaitGroup, results chan<- string) {
 }
 
 func main() {
-	file, err := os.ReadFile("data/signed_transactions.json")
+	file, err := os.ReadFile("../data/signed_transactions.json")
 	if err != nil {
 		fmt.Printf("Error reading signed transactions file: %v\n", err)
 		return
@@ -83,7 +83,7 @@ func main() {
 		return
 	}
 
-	err = os.WriteFile("data/tx_hashes.json", fileData, 0644)
+	err = os.WriteFile("../data/tx_hashes.json", fileData, 0644)
 	if err != nil {
 		fmt.Printf("Error writing transaction hashes to file: %v\n", err)
 		return

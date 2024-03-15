@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	file, err := os.ReadFile("data/tx_hashes.json")
+	file, err := os.ReadFile("../data/tx_hashes.json")
 	if err != nil {
 		log.Fatalf("Error reading tx_hashes.json: %v", err)
 	}
