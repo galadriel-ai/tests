@@ -19,8 +19,13 @@ def fund_wallets(file_path, amount):
 
     nonce = w3.eth.get_transaction_count(funding_account.address)
     balance = w3.eth.get_balance(funding_account.address)
+    print("Funding_account address:", funding_account.address)
     print(f"Funding account balance: {w3.from_wei(balance, 'ether')} ETH")
-    for wallet in wallets[500:]:
+    i = 0
+
+    sent_tx_hashes = []
+
+    for wallet in wallets[10:]:
         tx = {
             "nonce": nonce,
             "to": wallet["address"],
@@ -32,12 +37,20 @@ def fund_wallets(file_path, amount):
         }
         signed_tx = funding_account.sign_transaction(tx)
         tx_hash = w3.eth.send_raw_transaction(signed_tx.rawTransaction)
-        print(f"Waiting for transaction {tx_hash.hex()} to be mined...")
+        sent_tx_hashes.append(tx_hash)
+
+        nonce += 1
+        i += 1
+        if i % 100 == 0:
+            print(f"i: {i}, total: {len(wallets)}")
+
+    print("\nTxs sent, looking for receipts")
+    for tx_hash in sent_tx_hashes:
         tx_receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
-        print(f"Transaction {tx_hash.hex()} mined!")
+        print(f"Transaction {tx_hash.hex()} included!")
         if bool(tx_receipt.get("status")):
             print(f"Sent {amount} ETH to {wallet['address']}. Transaction hash: {tx_hash.hex()}")
-        nonce += 1
+
 
 if __name__ == "__main__":
     file_path = "data/eth_wallets.json"
