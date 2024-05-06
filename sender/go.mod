@@ -2,7 +2,7 @@ module sender
 
 go 1.21.5
 
-require github.com/ethereum/go-ethereum v1.13.14
+require github.com/ethereum/go-ethereum v1.13.15
 
 require (
 	github.com/Microsoft/go-winio v0.6.1 // indirect
