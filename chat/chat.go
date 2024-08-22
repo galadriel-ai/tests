@@ -18,7 +18,7 @@ type RequestResult struct {
 	success          bool
 }
 
-func sendChatCompletion(client *openai.Client, ctx context.Context, prompt string, wg *sync.WaitGroup, resultChan chan<- RequestResult, semaphore chan struct{}) {
+func sendChatCompletion(client *openai.Client, ctx context.Context, prompt string, wg *sync.WaitGroup, resultChan chan<- RequestResult, semaphore chan struct{}, debug bool) {
 	defer wg.Done()
 	defer func() { <-semaphore }() // Release semaphore when done
 
@@ -59,9 +59,10 @@ func sendChatCompletion(client *openai.Client, ctx context.Context, prompt strin
 			if firstToken.IsZero() {
 				firstToken = time.Now()
 			}
-			fmt.Print(response.Choices[0].Delta.Content)
+			if debug {
+				fmt.Print(response.Choices[0].Delta.Content)
+			}
 		} else if response.Usage != nil {
-			fmt.Printf(">>>> Tokens: %d\n", response.Usage.TotalTokens)
 			completionTokens = response.Usage.CompletionTokens
 			promptTokens = response.Usage.PromptTokens
 		}
@@ -79,6 +80,7 @@ func main() {
 	concurrency := flag.Int("concurrent", 100, "Maximum number of concurrent requests")
 	prompt := flag.String("prompt", "Hello, how are you?", "Prompt to send to the OpenAI chat completions API")
 	baseURL := flag.String("base-url", "http://213.180.0.80:47909/v1", "Base URL for the OpenAI API")
+	debug := flag.Bool("debug", false, "Enables debug print")
 
 	/*
 			HOST = "213.180.0.80"
@@ -115,7 +117,7 @@ func main() {
 		semaphore <- struct{}{}
 
 		// Send the request in a new goroutine
-		go sendChatCompletion(client, ctx, *prompt, &wg, resultChan, semaphore)
+		go sendChatCompletion(client, ctx, *prompt, &wg, resultChan, semaphore, *debug)
 	}
 
 	// Wait for all requests to complete
@@ -144,8 +146,20 @@ func main() {
 		promptTokens += result.promptTokens
 	}
 
+	// Total tokens used
+	totalTokens := completionTokens + promptTokens
+
 	// Calculate average response time
 	averageResponseTime := totalResponseTime / time.Duration(*totalRequests)
+
+	// Calculate total duration of the test
+	totalDuration := endTime.Sub(startTime)
+
+	// Calculate tokens per second
+	tokensPerSecond := float64(totalTokens) / totalDuration.Seconds()
+
+	// Calculate average tokens per second
+	averageTokensPerSecond := float64(totalTokens) / totalResponseTime.Seconds()
 
 	// Print statistics
 	fmt.Printf("Load Test Completed:\n")
@@ -159,4 +173,7 @@ func main() {
 	fmt.Printf("Prompt Tokens: %d\n", promptTokens)
 	fmt.Printf("Average Prompt Tokens per Request: %d\n", promptTokens/(*totalRequests))
 	fmt.Printf("Average Time to First Token: %v\n", totalFirstTokenTime/time.Duration(*totalRequests))
+	fmt.Printf("Total Tokens: %d\n", totalTokens)
+	fmt.Printf("Tokens per Second: %.2f\n", tokensPerSecond)
+	fmt.Printf("Average Tokens per Second: %.2f\n", averageTokensPerSecond)
 }
