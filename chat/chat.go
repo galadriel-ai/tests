@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"log"
 	"sync"
 	"time"
 
@@ -18,7 +19,7 @@ type RequestResult struct {
 	success          bool
 }
 
-func sendChatCompletion(client *openai.Client, ctx context.Context, prompt string, wg *sync.WaitGroup, resultChan chan<- RequestResult, semaphore chan struct{}, progressChan chan<- struct{}, debug bool) {
+func sendChatCompletion(client *openai.Client, ctx context.Context, model string, prompt string, wg *sync.WaitGroup, resultChan chan<- RequestResult, semaphore chan struct{}, progressChan chan<- struct{}, debug bool) {
 	defer wg.Done()
 	defer func() { <-semaphore }() // Release semaphore when done
 
@@ -33,7 +34,7 @@ func sendChatCompletion(client *openai.Client, ctx context.Context, prompt strin
 
 	// Create the request for chat completion with streaming enabled
 	req := openai.ChatCompletionRequest{
-		Model:    "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4",
+		Model:    model,
 		Messages: []openai.ChatCompletionMessage{{Role: "user", Content: prompt}},
 		Stream:   true,
 		StreamOptions: &openai.StreamOptions{
@@ -79,6 +80,28 @@ func sendChatCompletion(client *openai.Client, ctx context.Context, prompt strin
 	progressChan <- struct{}{} // Notify progress even on failure
 }
 
+// checkLLM sends a simple request with prompt "hello" to verify the LLM is active
+func checkLLM(client *openai.Client, ctx context.Context, model string) error {
+	req := openai.ChatCompletionRequest{
+		Model:    model,
+		Messages: []openai.ChatCompletionMessage{{Role: "user", Content: "hello"}},
+	}
+
+	reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+
+	resp, err := client.CreateChatCompletion(reqCtx, req)
+	if err != nil {
+		return fmt.Errorf("could not reach LLM server: %v", err)
+	}
+
+	// Check if the response has valid content
+	if len(resp.Choices) == 0 || resp.Choices[0].Message.Content == "" {
+		return fmt.Errorf("received invalid response from LLM")
+	}
+	return nil
+}
+
 func printProgressBar(done, total int) {
 	percent := (float64(done) / float64(total)) * 100
 	barSize := 40 // Number of characters in the progress bar
@@ -101,6 +124,7 @@ func main() {
 	concurrency := flag.Int("concurrent", 100, "Maximum number of concurrent requests")
 	datasetFilename := flag.String("dataset", "datasets/im_feeling_curious.jsonl", "Path to the dataset file")
 	baseURL := flag.String("base-url", "http://localhost:80/v1", "Base URL for the OpenAI API")
+	model := flag.String("model", "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4", "Model to use for chat completion")
 	debug := flag.Bool("debug", false, "Enables debug print")
 
 	// Parse the command-line flags
@@ -120,6 +144,13 @@ func main() {
 
 	// Context to handle request cancellation if needed
 	ctx := context.Background()
+
+	// Perform a sanity check to see if the LLM is reachable
+	fmt.Print("Performing LLM sanity check... ")
+	if err := checkLLM(client, ctx, *model); err != nil {
+		log.Fatalf("LLM sanity check failed: %v", err)
+	}
+	fmt.Println("all good, proceeding with load test.")
 
 	// Wait group to wait for all goroutines
 	var wg sync.WaitGroup
@@ -154,7 +185,7 @@ func main() {
 		semaphore <- struct{}{}
 
 		// Send the request in a new goroutine
-		go sendChatCompletion(client, ctx, dataset_loader.GetRandomPrompt(), &wg, resultChan, semaphore, progressChan, *debug)
+		go sendChatCompletion(client, ctx, *model, dataset_loader.GetRandomPrompt(), &wg, resultChan, semaphore, progressChan, *debug)
 	}
 
 	// Wait for all requests to complete
