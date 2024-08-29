@@ -69,6 +69,10 @@ func sendChatCompletion(client *openai.Client, ctx context.Context, model string
 			if debug {
 				fmt.Print(response.Choices[0].Delta.Content)
 			}
+			if response.Choices[0].FinishReason == "stop" {
+				completionTokens = response.Usage.CompletionTokens
+				promptTokens = response.Usage.PromptTokens
+			}
 		} else if response.Usage != nil {
 			completionTokens = response.Usage.CompletionTokens
 			promptTokens = response.Usage.PromptTokens
@@ -124,7 +128,7 @@ func main() {
 	totalRequests := flag.Int("total", 1000, "Total number of requests to send")
 	concurrency := flag.Int("concurrent", 100, "Maximum number of concurrent requests")
 	datasetFilename := flag.String("dataset", "datasets/im_feeling_curious.jsonl", "Path to the dataset file")
-	baseURL := flag.String("base-url", "http://localhost:80/v1", "Base URL for the OpenAI API")
+	baseURL := flag.String("base-url", "http://34.78.190.171/v1", "Base URL for the OpenAI API")
 	model := flag.String("model", "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4", "Model to use for chat completion")
 	maxTokens := flag.Int("max-tokens", 1000, "Maximum number of tokens to generate")
 	debug := flag.Bool("debug", false, "Enables debug print")
@@ -139,7 +143,7 @@ func main() {
 	}
 	fmt.Println("Loaded", len(dataset_loader.data), "prompt(s)")
 
-	config := openai.DefaultConfig("dummy")
+	config := openai.DefaultConfig("mega-random-volvo-secret-user-0")
 	config.BaseURL = *baseURL
 
 	client := openai.NewClientWithConfig(config)
