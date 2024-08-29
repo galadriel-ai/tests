@@ -69,10 +69,6 @@ func sendChatCompletion(client *openai.Client, ctx context.Context, model string
 			if debug {
 				fmt.Print(response.Choices[0].Delta.Content)
 			}
-			if response.Choices[0].FinishReason == "stop" {
-				completionTokens = response.Usage.CompletionTokens
-				promptTokens = response.Usage.PromptTokens
-			}
 		} else if response.Usage != nil {
 			completionTokens = response.Usage.CompletionTokens
 			promptTokens = response.Usage.PromptTokens
