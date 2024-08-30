@@ -125,7 +125,7 @@ func main() {
 	concurrency := flag.Int("concurrent", 100, "Maximum number of concurrent requests")
 	datasetFilename := flag.String("dataset", "datasets/im_feeling_curious.jsonl", "Path to the dataset file")
 	baseURL := flag.String("base-url", "http://34.78.190.171/v1", "Base URL for the OpenAI API")
-	model := flag.String("model", "hugging-quants/Meta-Llama-3.1-8B-Instruct-AWQ-INT4", "Model to use for chat completion")
+	model := flag.String("model", "neuralmagic/Meta-Llama-3.1-8B-Instruct-FP8", "Model to use for chat completion")
 	maxTokens := flag.Int("max-tokens", 1000, "Maximum number of tokens to generate")
 	debug := flag.Bool("debug", false, "Enables debug print")
 
