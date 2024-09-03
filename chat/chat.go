@@ -250,5 +250,5 @@ func main() {
 	fmt.Printf("Average Time to First Token: %v\n", totalFirstTokenTime/time.Duration(*totalRequests))
 	fmt.Printf("Total Tokens: %d\n", totalTokens)
 	fmt.Printf("Tokens per Second: %.2f\n", tokensPerSecond)
-	fmt.Printf("Average Tokens per Second: %.2f\n", averageTokensPerSecond)
+	fmt.Printf("Average Tokens per Second per Request: %.2f\n", averageTokensPerSecond)
 }
