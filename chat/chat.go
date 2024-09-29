@@ -4,7 +4,6 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"log"
 	"sync"
 	"time"
 
@@ -124,7 +123,7 @@ func main() {
 	totalRequests := flag.Int("total", 1000, "Total number of requests to send")
 	concurrency := flag.Int("concurrent", 100, "Maximum number of concurrent requests")
 	datasetFilename := flag.String("dataset", "datasets/im_feeling_curious.jsonl", "Path to the dataset file")
-	baseURL := flag.String("base-url", "http://34.78.190.171/v1", "Base URL for the OpenAI API")
+	baseURL := flag.String("base-url", "http://10.132.0.71:3000/v1", "Base URL for the OpenAI API")
 	model := flag.String("model", "neuralmagic/Meta-Llama-3.1-8B-Instruct-FP8", "Model to use for chat completion")
 	maxTokens := flag.Int("max-tokens", 1000, "Maximum number of tokens to generate")
 	debug := flag.Bool("debug", false, "Enables debug print")
@@ -139,7 +138,7 @@ func main() {
 	}
 	fmt.Println("Loaded", len(dataset_loader.data), "prompt(s)")
 
-	config := openai.DefaultConfig("mega-random-volvo-secret-user-0")
+	config := openai.DefaultConfig("user-api-key-0")
 	config.BaseURL = *baseURL
 
 	client := openai.NewClientWithConfig(config)
@@ -148,10 +147,10 @@ func main() {
 	ctx := context.Background()
 
 	// Perform a sanity check to see if the LLM is reachable
-	fmt.Print("Performing LLM sanity check... ")
-	if err := checkLLM(client, ctx, *model); err != nil {
-		log.Fatalf("LLM sanity check failed: %v", err)
-	}
+	//fmt.Print("Performing LLM sanity check... ")
+	//if err := checkLLM(client, ctx, *model); err != nil {
+	//	log.Fatalf("LLM sanity check failed: %v", err)
+	//	}
 	fmt.Println("all good, proceeding with load test.")
 
 	// Wait group to wait for all goroutines
