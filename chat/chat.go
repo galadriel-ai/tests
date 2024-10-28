@@ -62,6 +62,11 @@ func sendChatCompletion(client *openai.Client, ctx context.Context, model string
 			}
 			break
 		}
+		// Streaming error received from server
+		if response.ID == "" && response.Object == "" && response.Created == 0 && response.Choices == nil && response.Model == ""{
+			fmt.Printf("Streaming error occurred!")
+			success = false
+		}
 		if len(response.Choices) > 0 {
 			if firstTokenTime.Nanoseconds() == 0 {
 				firstTokenTime = time.Since(start)
@@ -139,7 +144,7 @@ func main() {
 	}
 	fmt.Println("Loaded", len(dataset_loader.data), "prompt(s)")
 
-	config := openai.DefaultConfig("mega-random-volvo-secret-user-0")
+	config := openai.DefaultConfig("consumer-api-key")
 	config.BaseURL = *baseURL
 
 	client := openai.NewClientWithConfig(config)
