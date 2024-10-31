@@ -133,6 +133,7 @@ func main() {
 	model := flag.String("model", "neuralmagic/Meta-Llama-3.1-8B-Instruct-FP8", "Model to use for chat completion")
 	maxTokens := flag.Int("max-tokens", 1000, "Maximum number of tokens to generate")
 	debug := flag.Bool("debug", false, "Enables debug print")
+	apiKey := flag.String("api-key", "consumer-api-key", "API KEY to be used when calling API")
 
 	// Parse the command-line flags
 	flag.Parse()
@@ -144,7 +145,7 @@ func main() {
 	}
 	fmt.Println("Loaded", len(dataset_loader.data), "prompt(s)")
 
-	config := openai.DefaultConfig("consumer-api-key")
+	config := openai.DefaultConfig(*apiKey)
 	config.BaseURL = *baseURL
 
 	client := openai.NewClientWithConfig(config)
