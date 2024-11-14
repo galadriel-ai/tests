@@ -1,2 +1,4 @@
 .DS_Store
 chat/chat
+rag/venv
+rag/.env
