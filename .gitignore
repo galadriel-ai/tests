@@ -1,4 +1,7 @@
 .DS_Store
 chat/chat
+
+finetuning/venv
+finetuning/.env
 rag/venv
 rag/.env
