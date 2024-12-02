@@ -1,5 +1,14 @@
 # Fine-tuning experiments
 
+## Flow
+
+- Gather dataset
+- Validate dataset structure/format etc
+- Upload dataset to OpenAI
+- Start a fine-tuning job with the uploaded dataset
+- Check job status on OpenAI
+- TODO: Validate the fine-tuned model (Can check wandb integration too)
+- TODO: Use the fine-tuned model
 
 ### Setup
 ```
