@@ -7,8 +7,8 @@
 - Upload dataset to OpenAI
 - Start a fine-tuning job with the uploaded dataset
 - Check job status on OpenAI
-- TODO: Validate the fine-tuned model (Can check wandb integration too)
-- TODO: Use the fine-tuned model
+- Validate the fine-tuned model (Can check wandb integration too)
+- Use the fine-tuned model
 
 ### Setup
 ```
@@ -23,6 +23,8 @@ nano .env
 **In OpenAI settings wandb integration has to be enabled!**
 
 Organization -> General -> Integrations -> Add API key for "Weights and Biases"
+
+**The scripts have hardcoded stuffs in the starts❗❗❗**
 
 ### Validate dataset formatting and get details
 ```
@@ -40,6 +42,10 @@ python train.py
 python status.py
 ```
 
+### Compare models
+```
+python compare.py
+```
 
 ### To cancel a job need to run this
 ```
