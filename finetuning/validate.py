@@ -9,12 +9,9 @@ encoding = tiktoken.get_encoding("cl100k_base")
 
 
 def main():
+    # If multiple, will be appended together
     data_paths = [
-        "data/individual/0xzerebro.jsonl",
-        "data/individual/dolos_diary.jsonl",
-        "data/individual/elonmusk.jsonl",
-        "data/individual/pmarca.jsonl",
-        "data/individual/truth_terminal.jsonl",
+        "data/3-data.jsonl"
     ]
 
     # Load the dataset
