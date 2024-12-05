@@ -47,6 +47,11 @@ python status.py
 python compare.py
 ```
 
+**NO user message(Just the system message)**
+```
+python compare_no_prompt.py
+```
+
 ### To cancel a job need to run this
 ```
 settings.client.fine_tuning.jobs.cancel("<JOB ID>")
