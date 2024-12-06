@@ -3,7 +3,7 @@ import settings
 
 def main():
     response = settings.client.files.create(
-        file=open("data/3-data.jsonl", "rb"),
+        file=open("data/4-data.jsonl", "rb"),
         purpose="fine-tune"
     )
     print(f"File uploaded: {response.id}")

@@ -8,6 +8,7 @@ MODELS = [
     {"model": "ft:gpt-4o-2024-08-06:personal::Aa5dKRH5", "name": "fine-tuning 1"},
     {"model": "ft:gpt-4o-2024-08-06:personal::AaPWhCvd", "name": "fine-tuning 2"},
     {"model": "ft:gpt-4o-2024-08-06:personal::Aaf9ZN6r", "name": "fine-tuning 3"},
+    {"model": "ft:gpt-4o-2024-08-06:galadriel::Ab7sc3jm", "name": "fine-tuning 4"},
 ]
 
 """

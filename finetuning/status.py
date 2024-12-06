@@ -18,8 +18,8 @@ def main():
             print("Checkpoints:")
             print(response_json)
             print("\n")
-            if is_first_only:
-                break
+        if is_first_only:
+            break
 
 
 if __name__ == '__main__':
