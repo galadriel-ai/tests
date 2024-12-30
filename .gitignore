@@ -5,3 +5,6 @@ finetuning/venv
 finetuning/.env
 rag/venv
 rag/.env
+.env
+.idea
+.venv
