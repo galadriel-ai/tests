@@ -1,6 +1,6 @@
 openai==1.42.0
 chromadb==0.5.18
-python-dotenv==1.0.1
+python-dotenv==1.2.2
 langchain
 langchain-openai
 langchain_chroma
